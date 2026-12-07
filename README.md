@@ -17,9 +17,18 @@ dart run
 - **Filtro por dificuldade:** permite escolher entre perguntas fáceis, difíceis ou todas as perguntas.
 - **Embaralhamento das alternativas:** as alternativas são embaralhadas aleatoriamente a cada partida.
 
+## Recursos assíncronos
+
+- **Future e async/await:** simulam a busca de perguntas e do ranking no servidor.
+- **Tentativas automáticas:** realiza até três tentativas quando ocorre uma falha na busca das perguntas.
+- **Future.wait:** permite carregar perguntas e ranking simultaneamente.
+- **Stopwatch:** mede o tempo de carregamento dos dados.
+- **Stream:** simula a entrada de jogadores na sala.
+- **Ranking final:** reúne os jogadores, organiza suas pontuações e destaca o jogador da partida atual.
+
 ## Como adicionar perguntas
 
-Para adicionar novas perguntas, basta incluir um novo `Map` na lista `dadosPerguntas`, no arquivo `lib/dados_perguntas.dart`.
+Para adicionar novas perguntas, basta incluir um novo `Map` na lista `dadosPerguntas`, no arquivo `lib/data/dados_perguntas.dart`.
 
 ## Link do vídeo 
 

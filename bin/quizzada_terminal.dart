@@ -83,12 +83,6 @@ Future<void> main() async {
       '${cronometro.elapsed.inSeconds} segundos!',
     );
 
-    print('\n===== RANKING ATUAL DO SERVIDOR =====');
-
-    for (final jogador in ranking) {
-      print('${jogador['nome']} - ${jogador['pontos']} pontos');
-    }
-
     print('\n===== SALA DE JOGADORES =====');
 
     await for (final nomeJogador in service.jogadoresEntrando()) {
@@ -104,6 +98,30 @@ Future<void> main() async {
     );
 
     partida.iniciar();
+
+    final rankingFinal = <Map<String, dynamic>>[
+      ...ranking,
+      {'nome': jogador.nome, 'pontos': jogador.pontos, 'jogadorAtual': true},
+    ];
+
+    rankingFinal.sort((a, b) {
+      return (b['pontos'] as int).compareTo(a['pontos'] as int);
+    });
+
+    print('\n===== RANKING FINAL =====');
+
+    for (var i = 0; i < rankingFinal.length; i++) {
+      final jogadorRanking = rankingFinal[i];
+
+      final destaque = jogadorRanking['jogadorAtual'] == true
+          ? '  <-- Você!'
+          : '';
+
+      print(
+        '${i + 1}º lugar: ${jogadorRanking['nome']} - '
+        '${jogadorRanking['pontos']} pontos$destaque',
+      );
+    }
   } on ServidorIndisponivelException catch (erro) {
     print('Não foi possível carregar as perguntas: $erro');
   }
