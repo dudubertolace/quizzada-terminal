@@ -3,7 +3,6 @@ import 'dart:math'; // faz parte do meu bonus escolhido, vai embaralhar as alter
 
 import 'jogador.dart';
 import 'pergunta.dart';
-import 'data/dados_perguntas.dart';
 import 'dificuldade.dart';
 import 'resposta_invalida.dart';
 
@@ -14,7 +13,11 @@ class Partida {
 
   Partida({required this.jogador, required this.perguntas});
 
-  factory Partida.criar({required Jogador jogador, required String filtro}) {
+  factory Partida.criar({
+    required Jogador jogador,
+    required String filtro,
+    required List<Map<String, dynamic>> dadosPerguntas,
+  }) {
     final perguntasConvertidas = dadosPerguntas
         .map((map) => Pergunta.fromMap(map))
         .toList();
@@ -51,7 +54,10 @@ class Partida {
     return Partida(jogador: jogador, perguntas: perguntasEmbaralhadas);
   }
 
-  int get totalPontos => perguntas.fold(0, (total, pergunta) => total + pergunta.dificuldade.pontos);
+  int get totalPontos => perguntas.fold(
+    0,
+    (total, pergunta) => total + pergunta.dificuldade.pontos,
+  );
 
   void iniciar() {
     print('QUIZ DE FUTEBOL');
@@ -99,8 +105,7 @@ class Partida {
           respostaValida = true;
         } on FormatException {
           print('\nDigite apenas números!');
-        } on 
-        RespostaInvalidaException catch (erro) {
+        } on RespostaInvalidaException catch (erro) {
           print('\n$erro');
         }
       }

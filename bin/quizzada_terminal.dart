@@ -2,9 +2,35 @@ import 'dart:io';
 
 import 'package:quizzada_terminal/jogador.dart'; // ao rodar dart analyze, foi apresentado erro e sugerido importar o arquivo usando 'package: ...'
 import 'package:quizzada_terminal/partida.dart';
+import 'package:quizzada_terminal/data/fake_quiz_service.dart';
+import 'package:quizzada_terminal/data/quiz_service.dart';
+import 'package:quizzada_terminal/data/servidor_indisponivel_exception.dart';
 
-void main() {
+Future<List<Map<String, dynamic>>> buscarPerguntasComTentativas(
+  QuizService service,
+) async {
+  for (var tentativa = 1; tentativa <= 3; tentativa++) {
+    try {
+      print('Buscando perguntas no serivdor...');
+      return await service.buscarPerguntas();
+    } on ServidorIndisponivelException catch (erro) {
+      print('Tentativa $tentativa: $erro');
+
+      if (tentativa == 3) {
+        rethrow;
+      }
+
+      print('Tentando novamente... \n');
+    }
+  }
+
+  return [];
+}
+
+Future<void> main() async {
   print('QUIZ DE FUTEBOL');
+
+  final service = FakeQuizService();
 
   String nome = '';
 
@@ -37,9 +63,48 @@ void main() {
     }
   }
 
-  final jogador = Jogador(nome: nome);
+  print('\nCarregando dados do servidor...');
 
-  final partida = Partida.criar(jogador: jogador, filtro: filtro);
+  final cronometro = Stopwatch()..start();
 
-  partida.iniciar();
+  try {
+    final resultados = await Future.wait<Object>([
+      buscarPerguntasComTentativas(service),
+      service.buscarRanking(),
+    ]);
+
+    cronometro.stop();
+
+    final perguntas = resultados[0] as List<Map<String, dynamic>>;
+    final ranking = resultados[1] as List<Map<String, dynamic>>;
+
+    print(
+      '\nDados carregados em '
+      '${cronometro.elapsed.inSeconds} segundos!',
+    );
+
+    print('\n===== RANKING ATUAL DO SERVIDOR =====');
+
+    for (final jogador in ranking) {
+      print('${jogador['nome']} - ${jogador['pontos']} pontos');
+    }
+
+    print('\n===== SALA DE JOGADORES =====');
+
+    await for (final nomeJogador in service.jogadoresEntrando()) {
+      print('$nomeJogador entrou na sala!');
+    }
+
+    final jogador = Jogador(nome: nome);
+
+    final partida = Partida.criar(
+      jogador: jogador,
+      filtro: filtro,
+      dadosPerguntas: perguntas,
+    );
+
+    partida.iniciar();
+  } on ServidorIndisponivelException catch (erro) {
+    print('Não foi possível carregar as perguntas: $erro');
+  }
 }
