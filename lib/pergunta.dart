@@ -3,13 +3,13 @@ import 'dificuldade.dart';
 class Pergunta {
   final String texto;
   final List<String> alternativas;
-  final int indiceCerto;
+  final String alternativaCerta;
   final Dificuldade dificuldade;
 
   Pergunta({
     required this.texto,
     required this.alternativas,
-    required this.indiceCerto,
+    required this.alternativaCerta,
     required this.dificuldade,
   });
 
@@ -17,7 +17,7 @@ class Pergunta {
     return Pergunta(
       texto: map['texto'] as String,
       alternativas: List<String>.from(map['alternativas']),
-      indiceCerto: map['indiceCerto'] as int,
+      alternativaCerta: map['alternativaCerta'] as String,
       dificuldade: Dificuldade.values.byName(map['dificuldade'] as String),
     );
   }

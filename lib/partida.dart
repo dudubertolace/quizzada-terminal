@@ -6,6 +6,8 @@ import 'pergunta.dart';
 import 'dificuldade.dart';
 import 'resposta_invalida.dart';
 
+const letrasAlternativas = ['A', 'B', 'C', 'D'];
+
 class Partida {
   final Jogador jogador;
   final List<Pergunta> perguntas;
@@ -39,14 +41,19 @@ class Partida {
     final perguntasEmbaralhadas = perguntasFiltradas.map((pergunta) {
       final alternativas = List<String>.from(pergunta.alternativas);
 
-      final respostaCorreta = alternativas[pergunta.indiceCerto];
+      final indiceCerto = letrasAlternativas.indexOf(pergunta.alternativaCerta);
+
+      final respostaCerta = alternativas[indiceCerto];
 
       alternativas.shuffle(random);
+
+      final novaAlternativaCerta =
+          letrasAlternativas[alternativas.indexOf(respostaCerta)];
 
       return Pergunta(
         texto: pergunta.texto,
         alternativas: alternativas,
-        indiceCerto: alternativas.indexOf(respostaCorreta),
+        alternativaCerta: novaAlternativaCerta,
         dificuldade: pergunta.dificuldade,
       );
     }).toList();
@@ -69,42 +76,45 @@ class Partida {
       print('Pergunta ${i + 1}/${perguntas.length}: ${pergunta.texto}\n');
 
       for (var j = 0; j < pergunta.alternativas.length; j++) {
-        print('${j + 1}) ${pergunta.alternativas[j]}');
+        print('${letrasAlternativas[j]}) ${pergunta.alternativas[j]}');
       }
 
       var respostaValida = false;
 
       while (!respostaValida) {
-        print('\nDigite o número da alternativa correta:');
+        print('\nDigite a letra da alternativa correta:');
 
         try {
           final entrada = stdin.readLineSync();
+          final resposta = entrada?.trim().toUpperCase() ?? '';
 
-          if (entrada == null || entrada.trim().isEmpty) {
+          if (resposta.isEmpty) {
             throw RespostaInvalidaException('Digite uma resposta!');
           }
 
-          final resposta = int.parse(entrada.trim());
-
-          if (resposta < 1 || resposta > pergunta.alternativas.length) {
+          if (!letrasAlternativas.contains(resposta) ||
+              letrasAlternativas.indexOf(resposta) >=
+                  pergunta.alternativas.length) {
             throw RespostaInvalidaException('Escolha uma alternativa válida!');
           }
 
-          if (resposta - 1 == pergunta.indiceCerto) {
+          if (resposta == pergunta.alternativaCerta) {
             print('\nResposta correta!');
             jogador.somaPontos(pergunta.dificuldade.pontos);
             acertos++;
           } else {
             print('\nResposta incorreta!');
           }
+
+          final indiceCerto = letrasAlternativas.indexOf(
+            pergunta.alternativaCerta,
+          );
+
           print(
-            'Resposta certa: ${pergunta.indiceCerto + 1}) '
-            '${pergunta.alternativas[pergunta.indiceCerto]}',
+            'Resposta certa: ${pergunta.alternativaCerta}) - ${pergunta.alternativas[indiceCerto]}',
           );
 
           respostaValida = true;
-        } on FormatException {
-          print('\nDigite apenas números!');
         } on RespostaInvalidaException catch (erro) {
           print('\n$erro');
         }

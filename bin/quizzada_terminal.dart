@@ -30,7 +30,9 @@ Future<List<Map<String, dynamic>>> buscarPerguntasComTentativas(
 Future<void> main() async {
   print('QUIZ DE FUTEBOL');
 
-  final service = FakeQuizService();
+  final service = FakeQuizService(
+    falhasAntesDeResponder: 3,
+  ); // FakeQuizService(falhasAntesDeResponder: 3)
 
   String nome = '';
 

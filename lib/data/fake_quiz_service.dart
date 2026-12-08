@@ -15,7 +15,7 @@ class FakeQuizService implements QuizService {
     tentativas++;
 
     if (tentativas <= falhasAntesDeResponder) {
-      throw ServidorIndisponivelException('O sevridor não respondeu.');
+      throw ServidorIndisponivelException('O servidor não respondeu.');
     }
 
     return dadosPerguntas;
